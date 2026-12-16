@@ -1,0 +1,60 @@
+# Local use is the default. Use -f compose.yaml explicitly for the production image.
+services:
+  migrate:
+    build:
+      target: development
+    command: ["node", "scripts/migrate.ts"]
+    environment:
+      NODE_ENV: production
+
+  web:
+    build:
+      target: development
+    env_file:
+      - path: .env.pluggy.local
+        required: false
+    environment:
+      NODE_ENV: development
+      PLUGGY_CONFIG_SOURCE: environment
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./next.config.ts:/app/next.config.ts:ro
+    healthcheck:
+      test: ["CMD", "node", "scripts/check-local-health.mjs"]
+      interval: 5s
+      timeout: 10s
+      start_period: 90s
+      retries: 12
+
+  banks-worker:
+    build:
+      context: .
+      target: worker
+    command: ["node", "scripts/sync-banks.mjs"]
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+      BANKS_JOB_BASE_URL: http://web:3000
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  sheets-worker:
+    build:
+      context: .
+      target: worker
+    command: ["node", "scripts/sync-sheets.mjs"]
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+      SHEETS_JOB_BASE_URL: http://web:3000
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true

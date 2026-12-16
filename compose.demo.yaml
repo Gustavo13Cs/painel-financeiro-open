@@ -1,0 +1,55 @@
+name: painel-financeiro-open-demo
+
+# Composição autônoma. As conexões e os identificadores são exclusivos da simulação.
+services:
+  demo-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: painel_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo_local_only
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [isolada]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo", "-d", "painel_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  demo:
+    build:
+      context: .
+      target: development
+    command: ["node", "--conditions=react-server", "--import", "tsx", "demo/start.ts"]
+    init: true
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:3317:3317"
+    networks: [isolada, local]
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    volumes:
+      - ./demo:/app/demo:ro
+    environment:
+      NODE_ENV: production
+      DATABASE_DIRECT_URL: postgresql://demo:demo_local_only@demo-db:5432/painel_demo
+      DATABASE_URL: postgresql://demo:demo_local_only@demo-db:5432/painel_demo
+      PLUGGY_CONFIG_SOURCE: environment
+      PLUGGY_CLIENT_ID: 00000000-0000-4000-8000-000000000010
+      PLUGGY_CLIENT_SECRET: simulated-local-demo-only
+      PLUGGY_NUBANK_ITEM_ID: 00000000-0000-4000-8000-000000000011
+      PLUGGY_MERCADO_PAGO_ITEM_ID: 00000000-0000-4000-8000-000000000012
+      GOOGLE_SHEETS_SOURCES_JSON: '[{"spreadsheetId":"simulation-2027-offline","year":2027,"sheetId":10,"tabTitle":"Gastos Mensais","label":"Planejamento fictício"}]'
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3317/').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 3s
+      start_period: 20s
+      retries: 8
+
+networks:
+  isolada:
+    internal: true
+  local: {}

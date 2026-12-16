@@ -1,0 +1,1032 @@
+{
+  "id": "716b5a43-3608-44b8-a3c2-e433de8b1af7",
+  "prevId": "78d54217-18ad-445e-8a0c-6f5fa9cbcbbf",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.bank_sources": {
+      "name": "bank_sources",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "institution": {
+          "name": "institution",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_successful_sync_at": {
+          "name": "last_successful_sync_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_attempt_at": {
+          "name": "last_attempt_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_completed_version": {
+          "name": "last_completed_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "lease_version": {
+          "name": "lease_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "lease_until": {
+          "name": "lease_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "bank_sources_owner_id_id_pk": {
+          "name": "bank_sources_owner_id_id_pk",
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "bank_sources_owner_institution_unique": {
+          "name": "bank_sources_owner_institution_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "institution"
+          ]
+        },
+        "bank_sources_owner_item_unique": {
+          "name": "bank_sources_owner_item_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "item_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "bank_sources_institution_valid": {
+          "name": "bank_sources_institution_valid",
+          "value": "\"bank_sources\".\"institution\" in ('nubank', 'mercado-pago')"
+        },
+        "bank_sources_versions_valid": {
+          "name": "bank_sources_versions_valid",
+          "value": "\"bank_sources\".\"last_completed_version\" >= 0 and \"bank_sources\".\"lease_version\" >= \"bank_sources\".\"last_completed_version\""
+        },
+        "bank_sources_error_code_valid": {
+          "name": "bank_sources_error_code_valid",
+          "value": "\"bank_sources\".\"last_error\" is null or \"bank_sources\".\"last_error\" ~ '^[a-z][a-z0-9_]{0,63}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.bank_statement_observations": {
+      "name": "bank_statement_observations",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bill_id": {
+          "name": "bill_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_label": {
+          "name": "account_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_cents": {
+          "name": "total_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reported_total": {
+          "name": "reported_total",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rounded_to_cents": {
+          "name": "rounded_to_cents",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "closing_date": {
+          "name": "closing_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observed_at": {
+          "name": "observed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "observed_version": {
+          "name": "observed_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "bank_statements_owner_source_due_idx": {
+          "name": "bank_statements_owner_source_due_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "source_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "due_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "bank_statements_owner_source_fk": {
+          "name": "bank_statements_owner_source_fk",
+          "tableFrom": "bank_statement_observations",
+          "tableTo": "bank_sources",
+          "columnsFrom": [
+            "owner_id",
+            "source_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "bank_statements_owner_source_account_bill_pk": {
+          "name": "bank_statements_owner_source_account_bill_pk",
+          "columns": [
+            "owner_id",
+            "source_id",
+            "account_id",
+            "bill_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "bank_statements_currency_valid": {
+          "name": "bank_statements_currency_valid",
+          "value": "\"bank_statement_observations\".\"currency\" = 'BRL'"
+        },
+        "bank_statements_label_valid": {
+          "name": "bank_statements_label_valid",
+          "value": "length(trim(\"bank_statement_observations\".\"account_label\")) between 1 and 256"
+        },
+        "bank_statements_reported_total_valid": {
+          "name": "bank_statements_reported_total_valid",
+          "value": "length(\"bank_statement_observations\".\"reported_total\") between 1 and 512 and \"bank_statement_observations\".\"reported_total\" ~ '^-?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$'"
+        },
+        "bank_statements_due_date_valid": {
+          "name": "bank_statements_due_date_valid",
+          "value": "\"bank_statement_observations\".\"due_date\" between date '0001-01-01' and date '9999-12-31'"
+        },
+        "bank_statements_closing_date_valid": {
+          "name": "bank_statements_closing_date_valid",
+          "value": "\"bank_statement_observations\".\"closing_date\" is null or \"bank_statement_observations\".\"closing_date\" between date '0001-01-01' and date '9999-12-31'"
+        },
+        "bank_statements_observed_version_valid": {
+          "name": "bank_statements_observed_version_valid",
+          "value": "\"bank_statement_observations\".\"observed_version\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.bill_categories": {
+      "name": "bill_categories",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "bill_categories_owner_id_code_pk": {
+          "name": "bill_categories_owner_id_code_pk",
+          "columns": [
+            "owner_id",
+            "code"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.bill_payments": {
+      "name": "bill_payments",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bill_id": {
+          "name": "bill_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "paid_on": {
+          "name": "paid_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "bill_payments_owner_bill_idx": {
+          "name": "bill_payments_owner_bill_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bill_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "bill_payments_owner_bill_fk": {
+          "name": "bill_payments_owner_bill_fk",
+          "tableFrom": "bill_payments",
+          "tableTo": "bills",
+          "columnsFrom": [
+            "owner_id",
+            "bill_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "bill_payments_owner_id_idempotency_key_pk": {
+          "name": "bill_payments_owner_id_idempotency_key_pk",
+          "columns": [
+            "owner_id",
+            "idempotency_key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "bill_payments_amount_positive": {
+          "name": "bill_payments_amount_positive",
+          "value": "\"bill_payments\".\"amount_cents\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.bills": {
+      "name": "bills",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "bills_owner_due_date_idx": {
+          "name": "bills_owner_due_date_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "due_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "bills_owner_category_fk": {
+          "name": "bills_owner_category_fk",
+          "tableFrom": "bills",
+          "tableTo": "bill_categories",
+          "columnsFrom": [
+            "owner_id",
+            "category_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "bills_owner_id_id_pk": {
+          "name": "bills_owner_id_id_pk",
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "bills_owner_idempotency_key_unique": {
+          "name": "bills_owner_idempotency_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "idempotency_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "bills_amount_positive": {
+          "name": "bills_amount_positive",
+          "value": "\"bills\".\"amount_cents\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.budget_incomes": {
+      "name": "budget_incomes",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "month_start": {
+          "name": "month_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "budget_incomes_owner_month_idx": {
+          "name": "budget_incomes_owner_month_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "month_start",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "budget_incomes_owner_id_id_pk": {
+          "name": "budget_incomes_owner_id_id_pk",
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "budget_incomes_owner_idempotency_key_unique": {
+          "name": "budget_incomes_owner_idempotency_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "idempotency_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "budget_incomes_amount_positive": {
+          "name": "budget_incomes_amount_positive",
+          "value": "\"budget_incomes\".\"amount_cents\" > 0"
+        },
+        "budget_incomes_month_start": {
+          "name": "budget_incomes_month_start",
+          "value": "extract(day from \"budget_incomes\".\"month_start\") = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.google_sheet_grants": {
+      "name": "google_sheet_grants",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "refresh_token_cipher": {
+          "name": "refresh_token_cipher",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "google_sheet_grants_values_present": {
+          "name": "google_sheet_grants_values_present",
+          "value": "length(trim(\"google_sheet_grants\".\"refresh_token_cipher\")) > 0 and length(trim(\"google_sheet_grants\".\"scope\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.google_sheet_oauth_intents": {
+      "name": "google_sheet_oauth_intents",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "google_sheet_oauth_intents_hash_valid": {
+          "name": "google_sheet_oauth_intents_hash_valid",
+          "value": "\"google_sheet_oauth_intents\".\"token_hash\" ~ '^[a-f0-9]{64}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sheet_plan_cells": {
+      "name": "sheet_plan_cells",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_year": {
+          "name": "source_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "month_start": {
+          "name": "month_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cell": {
+          "name": "cell",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_cents": {
+          "name": "base_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "remote_cents": {
+          "name": "remote_cents",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "writable": {
+          "name": "writable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sheet_plan_cells_owner_source_year_fk": {
+          "name": "sheet_plan_cells_owner_source_year_fk",
+          "tableFrom": "sheet_plan_cells",
+          "tableTo": "sheet_sources",
+          "columnsFrom": [
+            "owner_id",
+            "source_id",
+            "source_year"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id",
+            "year"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sheet_plan_cells_owner_id_source_id_month_start_key_pk": {
+          "name": "sheet_plan_cells_owner_id_source_id_month_start_key_pk",
+          "columns": [
+            "owner_id",
+            "source_id",
+            "month_start",
+            "key"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "sheet_plan_cells_owner_source_month_cell_unique": {
+          "name": "sheet_plan_cells_owner_source_month_cell_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "source_id",
+            "month_start",
+            "cell"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sheet_plan_cells_month_valid": {
+          "name": "sheet_plan_cells_month_valid",
+          "value": "extract(day from \"sheet_plan_cells\".\"month_start\") = 1 and extract(year from \"sheet_plan_cells\".\"month_start\") = \"sheet_plan_cells\".\"source_year\" and \"sheet_plan_cells\".\"source_year\" between 1 and 9999"
+        },
+        "sheet_plan_cells_money_nonnegative": {
+          "name": "sheet_plan_cells_money_nonnegative",
+          "value": "\"sheet_plan_cells\".\"amount_cents\" >= 0 and \"sheet_plan_cells\".\"base_cents\" >= 0 and \"sheet_plan_cells\".\"remote_cents\" >= 0"
+        },
+        "sheet_plan_cells_kind_valid": {
+          "name": "sheet_plan_cells_kind_valid",
+          "value": "\"sheet_plan_cells\".\"kind\" in ('income', 'expense')"
+        },
+        "sheet_plan_cells_state_valid": {
+          "name": "sheet_plan_cells_state_valid",
+          "value": "\"sheet_plan_cells\".\"state\" in ('synced', 'pending', 'conflict')"
+        },
+        "sheet_plan_cells_revision_valid": {
+          "name": "sheet_plan_cells_revision_valid",
+          "value": "\"sheet_plan_cells\".\"revision\" > 0"
+        },
+        "sheet_plan_cells_labels_present": {
+          "name": "sheet_plan_cells_labels_present",
+          "value": "length(trim(\"sheet_plan_cells\".\"key\")) > 0 and length(trim(\"sheet_plan_cells\".\"label\")) > 0 and length(trim(\"sheet_plan_cells\".\"category_id\")) > 0"
+        },
+        "sheet_plan_cells_target_valid": {
+          "name": "sheet_plan_cells_target_valid",
+          "value": "\"sheet_plan_cells\".\"cell\" ~ '^[B-K]([2-9]|1[0-3])$' and substring(\"sheet_plan_cells\".\"cell\" from 2) = (extract(month from \"sheet_plan_cells\".\"month_start\")::integer + 1)::text"
+        },
+        "sheet_plan_cells_target_kind_valid": {
+          "name": "sheet_plan_cells_target_kind_valid",
+          "value": "(\"sheet_plan_cells\".\"kind\" = 'income' and substring(\"sheet_plan_cells\".\"cell\" from 1 for 1) in ('B', 'C')) or (\"sheet_plan_cells\".\"kind\" = 'expense' and substring(\"sheet_plan_cells\".\"cell\" from 1 for 1) between 'D' and 'K')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sheet_sources": {
+      "name": "sheet_sources",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "spreadsheet_id": {
+          "name": "spreadsheet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sheet_id": {
+          "name": "sheet_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tab_title": {
+          "name": "tab_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_successful_sync_at": {
+          "name": "last_successful_sync_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_attempt_at": {
+          "name": "last_attempt_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_version": {
+          "name": "lease_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "lease_until": {
+          "name": "lease_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "sheet_sources_owner_id_id_pk": {
+          "name": "sheet_sources_owner_id_id_pk",
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "sheet_sources_owner_year_unique": {
+          "name": "sheet_sources_owner_year_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "year"
+          ]
+        },
+        "sheet_sources_owner_spreadsheet_unique": {
+          "name": "sheet_sources_owner_spreadsheet_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "spreadsheet_id"
+          ]
+        },
+        "sheet_sources_owner_id_year_unique": {
+          "name": "sheet_sources_owner_id_year_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id",
+            "year"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sheet_sources_year_valid": {
+          "name": "sheet_sources_year_valid",
+          "value": "\"sheet_sources\".\"year\" between 1 and 9999"
+        },
+        "sheet_sources_sheet_id_valid": {
+          "name": "sheet_sources_sheet_id_valid",
+          "value": "\"sheet_sources\".\"sheet_id\" >= 0"
+        },
+        "sheet_sources_lease_version_valid": {
+          "name": "sheet_sources_lease_version_valid",
+          "value": "\"sheet_sources\".\"lease_version\" >= 0"
+        },
+        "sheet_sources_labels_present": {
+          "name": "sheet_sources_labels_present",
+          "value": "length(trim(\"sheet_sources\".\"spreadsheet_id\")) > 0 and length(trim(\"sheet_sources\".\"tab_title\")) > 0 and length(trim(\"sheet_sources\".\"label\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

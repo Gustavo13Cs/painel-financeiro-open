@@ -1,0 +1,3 @@
+ALTER TABLE "finance_month_settings" ADD COLUMN "description" text;--> statement-breakpoint
+ALTER TABLE "finance_month_settings" ADD COLUMN "updated_at" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+ALTER TABLE "finance_month_settings" ADD CONSTRAINT "finance_month_settings_description_valid" CHECK ("finance_month_settings"."description" is null or (length("finance_month_settings"."description") <= 500 and "finance_month_settings"."description" !~ '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'));

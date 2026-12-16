@@ -1,0 +1,61 @@
+services:
+  web:
+    build:
+      context: .
+      target: runner
+    env_file:
+      - .env.local
+    environment:
+      DATABASE_URL: postgresql://painel:painel_local_only@postgres:5432/painel
+      DATABASE_DIRECT_URL: ""
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/entrar').then(r => { if (r.status !== 200) process.exit(1); }).catch(() => process.exit(1));"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_DIRECT_URL: postgresql://painel:painel_local_only@postgres:5432/painel
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: painel
+      POSTGRES_PASSWORD: painel_local_only
+      POSTGRES_DB: painel
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-test-databases.sql:/docker-entrypoint-initdb.d/10-test-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U painel -d painel"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

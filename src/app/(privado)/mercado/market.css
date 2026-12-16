@@ -1,0 +1,55 @@
+.market-explorer { display:grid;gap:18px;min-width:0; }
+.market-symbol-search { display:flex;gap:12px;align-items:end;max-width:680px; }
+.market-symbol-search label { flex:1;min-width:0; }
+.market-symbol-search input { display:block;margin-top:8px;width:100%; }
+.market-symbol-links,.market-tracked-symbols { display:flex;flex-wrap:wrap;gap:10px;align-items:center; }
+.market-symbol-links a { color:var(--muted);padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px; }
+.market-symbol-links a:hover,.market-symbol-links a[aria-current="page"] { color:var(--ink);border-color:var(--muted);background:var(--surface-soft); }
+.market-tracked-symbols { font-size:12px;gap:14px; }
+.market-tracked-symbols > span,.market-source-note { color:var(--muted); }
+.market-source-note { margin:0;font-size:12px;line-height:1.7;max-width:90ch; }
+.market-quotes-grid { display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:24px; }
+.market-quotes-grid > * { min-width:0; }
+.market-widget-frame { position:relative;width:100%;min-width:0; }
+.market-widget iframe { display:block;width:100%;height:100%;border:0; }
+.market-widget-chart .market-widget-frame { height:520px; }
+.market-widget-overview .market-widget-frame { height:520px; }
+.market-widget-info .market-widget-frame { height:240px; }
+.market-widget-symbol-profile .market-widget-frame { height:420px; }
+.market-widget-financials .market-widget-frame { height:700px; }
+.market-widget-timeline .market-widget-frame { height:540px; }
+.market-widget-help { display:flex;align-items:start;justify-content:space-between;gap:16px;padding:12px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted); }
+.market-widget-help p { margin:0;max-width:70ch; }
+.market-widget-help button { background:transparent;border:0;border-radius:4px;padding:0;min-height:28px;white-space:nowrap;color:var(--muted);font-size:11px; }
+.market-widget-help button:hover { color:var(--ink); }
+.market-widget-placeholder { position:absolute;inset:0;display:grid;align-content:center;gap:16px;padding:32px;background:var(--surface);pointer-events:none; }
+.market-widget-placeholder div { height:12px;max-width:75%;border-radius:4px;background:var(--surface-soft); }
+.market-widget-placeholder div:nth-child(2) { max-width:55%; }
+.market-widget-placeholder div:nth-child(3) { max-width:65%; }
+.market-asset-details { border-top:1px solid var(--line); }
+.market-asset-detail { border-bottom:1px solid var(--line); }
+.market-asset-detail > summary { cursor:pointer;padding:19px 24px;font-size:14px;font-weight:550; }
+.market-asset-detail > summary small { display:block;color:var(--muted);font-weight:400;margin:5px 0 0 16px; }
+.market-economy-ledger { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line); }
+.market-economy-ledger > article { padding:24px;min-width:0; }
+.market-economy-ledger > article + article { border-left:1px solid var(--line); }
+.market-economy-ledger h3 { margin:0 0 12px;font-size:14px;font-weight:550; }
+.market-economy-value { display:flex;align-items:baseline;flex-wrap:wrap;gap:9px;margin:0 0 10px;font-variant-numeric:tabular-nums; }
+.market-economy-value strong { font-size:24px;font-weight:550; }
+.market-economy-value > span { color:var(--muted);font-size:12px; }
+.market-economy-history { margin:20px 0;color:var(--muted); }
+.market-economy-history svg { display:block;width:100%;height:62px;color:var(--accent); }
+.market-economy-history figcaption { font-size:10px;margin-top:8px;font-variant-numeric:tabular-nums; }
+.market-economy-history summary { cursor:pointer;font-size:11px;margin-top:12px; }
+.market-economy-history ul { padding:0;list-style:none;max-height:220px;overflow:auto;margin:10px 0; }
+.market-economy-history li { display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px;font-variant-numeric:tabular-nums; }
+.market-watch-row .market-open-chart { display:inline-block;margin-top:10px;font-size:12px; }
+@media(max-width:1100px) { .market-quotes-grid { grid-template-columns:minmax(0,1fr); }.market-widget-overview .market-widget-frame { height:330px; } }
+@media(max-width:760px) {
+ .market-symbol-search { flex-direction:column;align-items:stretch; }.market-symbol-search button { width:100%; }
+ .market-symbol-links { gap:8px; }.market-symbol-links a { flex:1 0 40%;text-align:center; }
+ .market-widget-chart .market-widget-frame { height:460px; }.market-widget-info .market-widget-frame { height:320px; }
+ .market-economy-ledger { grid-template-columns:minmax(0,1fr); }.market-economy-ledger > article + article { border-left:0;border-top:1px solid var(--line); }
+ .market-economy-ledger > article { padding:22px 18px; }.market-widget-help { padding:12px;gap:10px; }
+ .market-asset-detail > summary { padding:19px 18px; }
+}

@@ -1,0 +1,344 @@
+/* The payment target and the disclosure have separate touch areas. */
+.payment-check,
+.payment-symbol {
+  display: inline-grid;
+  width: 44px;
+  min-height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.payment-check > span {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.6px solid #8d919a;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+}
+.payment-check.is-paid > span,
+.payment-check[aria-checked="true"] > span {
+  color: white;
+  background: var(--success);
+  border-color: var(--success);
+}
+.payment-check.is-signal[aria-checked="true"] > span {
+  color: white;
+  background: #7b6135;
+  border-color: #7b6135;
+}
+button.payment-check:hover {
+  background: var(--surface-soft);
+  color: var(--success);
+}
+.payment-check:hover > span {
+  border-color: var(--success);
+}
+.payment-check[aria-busy="true"] > svg {
+  animation: payment-wait 850ms linear infinite;
+}
+@keyframes payment-wait {
+  to { transform: rotate(360deg); }
+}
+.invoice-check {
+  display: flex;
+  align-items: center;
+}
+.bill-description > .payment-check {
+  margin-inline: -9px -4px;
+}
+.payment-notice {
+  position: fixed;
+  z-index: 30;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: min(520px, 100% - 24px);
+  padding: 4px 4px 4px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+}
+.payment-notice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.payment-notice button {
+  min-width: 44px;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  color: inherit;
+}
+.payment-notice button:hover,
+.payment-notice button:focus-visible {
+  background-color: #404146;
+  outline-color: white;
+  outline-offset: -2px;
+}
+.monthly-dashboard {
+  margin-bottom: 24px;
+}
+.monthly-lists {
+  display: grid;
+  min-width: 0;
+  gap: 24px;
+}
+.monthly-header,
+.monthly-progress,
+.payment-purchases li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.monthly-header {
+  padding: 20px 24px 16px;
+}
+.monthly-header p,
+.monthly-empty,
+.monthly-caution,
+.monthly-estimate,
+.monthly-group {
+  color: var(--muted);
+  font-size: 12px;
+}
+.monthly-header p {
+  margin-top: 4px;
+}
+.monthly-header .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  flex: none;
+  font-size: 13px;
+}
+.monthly-progress {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0 24px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.monthly-progress strong {
+  margin-left: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.monthly-progress progress {
+  appearance: none;
+  flex: 1;
+  min-width: 40px;
+  height: 5px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  accent-color: var(--success);
+}
+.monthly-progress progress::-webkit-progress-bar { background: var(--surface-soft); }
+.monthly-progress progress::-webkit-progress-value { background: var(--success); }
+.monthly-progress progress::-moz-progress-bar { background: var(--success); }
+.monthly-empty,
+.monthly-group,
+.monthly-caution,
+.monthly-estimate,
+.empty-forecasts > summary {
+  margin: 0;
+  max-width: none;
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+}
+.monthly-group {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+  background: var(--canvas);
+}
+.monthly-estimate span {
+  display: block;
+  margin-top: 3px;
+}
+.monthly-caution { color: #7b6135; }
+.empty-forecasts > summary {
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.monthly-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 7px;
+  padding: 0 22px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.monthly-row > .payment-check,
+.monthly-row > .payment-symbol {
+  align-self: start;
+  margin-top: 11px;
+}
+.monthly-row > details > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(95px, auto) 16px;
+  align-items: center;
+  gap: 16px;
+  min-height: 66px;
+  padding: 11px 0;
+  cursor: pointer;
+  list-style: none;
+  line-height: 1.45;
+}
+.monthly-row > details > summary::-webkit-details-marker { display: none; }
+.monthly-row > details > summary > svg {
+  color: var(--muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.monthly-row > details[open] > summary > svg { transform: rotate(180deg); }
+.monthly-row:has(> details > summary:hover) { background: var(--canvas); }
+.monthly-identity,
+.monthly-amount {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.monthly-identity > strong,
+.monthly-amount > strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.monthly-identity > span,
+.monthly-amount .status {
+  font-size: 12px;
+  color: var(--muted);
+}
+.monthly-amount {
+  text-align: right;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.monthly-amount .status {
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.monthly-amount .status-paid { color: var(--success); }
+.monthly-amount .status-partial,
+.monthly-amount .status-review,
+.monthly-amount .status-pending-api { color: #7b6135; }
+.monthly-overdue { color: var(--danger); }
+.is-settled .monthly-identity > strong,
+.is-signaled .monthly-identity > strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.is-settled .monthly-amount > strong,
+.is-signaled .monthly-amount > strong { color: var(--muted); }
+.monthly-details {
+  padding: 4px 0 18px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.monthly-details > .text-link { justify-self: start; }
+.monthly-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--surface-soft);
+  border-radius: 8px;
+  padding: 12px;
+}
+.monthly-breakdown .bill-value > span {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+  color: var(--muted);
+  font-size: 12px;
+}
+.monthly-details .payment-details > summary,
+.monthly-details .plan-cell-editor > summary {
+  min-height: 44px;
+  font-size: 13px;
+}
+.monthly-details .payment-form { margin-top: 4px; }
+.monthly-details .payment-projection-context {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.payment-purchases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.payment-purchases li {
+  padding: 10px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.payment-purchases li strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.payment-purchases small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+@container (max-width: 540px) {
+  .monthly-header,
+  .monthly-progress,
+  .monthly-group,
+  .monthly-estimate,
+  .monthly-caution,
+  .monthly-empty,
+  .empty-forecasts > summary {
+    padding-inline: 15px;
+  }
+  .monthly-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 7px;
+    padding-block: 8px 14px;
+  }
+  .monthly-header > div { display: contents; }
+  .monthly-header p { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .monthly-header .text-link { grid-column: 2; grid-row: 1; font-size: 12px; }
+  .monthly-progress progress { flex: 1 0 100%; order: 1; }
+  .monthly-progress { font-size: 12px; gap: 8px; }
+  .monthly-progress strong { font-size: 14px; }
+  .monthly-row { gap: 1px; padding-inline: 2px 12px; }
+  .monthly-row > details > summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(42%, 150px)) 14px;
+    column-gap: 6px;
+  }
+  .monthly-identity > strong,
+  .monthly-amount > strong { font-size: 13px; }
+  .monthly-identity > span,
+  .monthly-amount .status { font-size: 11px; }
+  .monthly-list:not(.prior-list) .monthly-year,
+  .monthly-item-count { display: none; }
+  .monthly-details { margin-left: -32px; }
+  .monthly-breakdown { padding: 9px; }
+  .monthly-breakdown .bill-value strong { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .payment-check[aria-busy="true"] > svg { animation: none; }
+}

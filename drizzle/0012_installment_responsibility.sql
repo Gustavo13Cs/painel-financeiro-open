@@ -1,0 +1,3 @@
+ALTER TABLE "installment_plans" ADD COLUMN "third_party_label" text;--> statement-breakpoint
+ALTER TABLE "installment_plans" ADD COLUMN "third_party_cents" bigint DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "installment_plans" ADD CONSTRAINT "installment_plans_responsibility_valid" CHECK (("installment_plans"."third_party_label" is null and "installment_plans"."third_party_cents" = 0) or ("installment_plans"."third_party_label" is not null and length(trim("installment_plans"."third_party_label")) between 1 and 100 and "installment_plans"."third_party_label" !~ '[[:cntrl:]]' and "installment_plans"."third_party_cents" > 0 and "installment_plans"."third_party_cents" <= "installment_plans"."installment_cents"));

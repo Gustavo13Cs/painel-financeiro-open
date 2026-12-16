@@ -1,0 +1,20 @@
+# Only explicit build inputs enter the context, including on a dirty checkout.
+**
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.json
+!next-env.d.ts
+!next.config.ts
+!src/
+!src/**
+!public/
+!public/**
+!scripts/
+!scripts/migrate.ts
+!scripts/start-local.mjs
+!scripts/check-local-health.mjs
+!scripts/sync-banks.mjs
+!scripts/sync-sheets.mjs
+!drizzle/
+!drizzle/**
